@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {casos} from '../assets/unidad2/casos.mjs';
+import {completarPracticas} from '../assets/unidad2/practicas.mjs';
+import {colas,pronostico,dinamica} from '../assets/unidad2/motores.mjs';
+completarPracticas(casos);
+const salida={version:'05f1d09',fecha:'2026-12-10',url:'https://io2modelos.vercel.app/',casos:{}};
+for(const [tipo,lista] of Object.entries(casos))salida.casos[tipo]=lista.map((c,i)=>({...c,id:tipo+'-'+(i+1),resultado:({colas,pronosticos:pronostico,dinamica})[tipo](c.d)}));
+fs.mkdirSync(new URL('../output/unidad2-documentos/',import.meta.url),{recursive:true});
+fs.writeFileSync(new URL('../output/unidad2-documentos/casos_y_soluciones.json',import.meta.url),JSON.stringify(salida,null,2));
+console.log('56 casos exportados con datos, fuente y resultados de cálculo.');
