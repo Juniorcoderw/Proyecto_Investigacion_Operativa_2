@@ -9,7 +9,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:"reduce"}),errores=[];
  page.on('pageerror',e=>errores.push(e.message));
  const carpeta=path.resolve('output/pulido-modelos');fs.mkdirSync(carpeta,{recursive:true});
- let casosProbados=0;
+ let casosProbados=0;const guiasProbadas=new Set();
  for(const [ruta,tipo] of [['colas','colas'],['pronosticos','pronosticos'],['programacion-dinamica','dinamica']]){
   await page.goto(`http://127.0.0.1:8776/metodos/${ruta}/index.html`);
   await page.locator('#caso option').first().waitFor({state:'attached'});
@@ -31,6 +31,16 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
     const numero=await page.evaluate(async({tipo,opcion})=>{const {casos}=await import('/assets/unidad2/casos.mjs');const motores=await import('/assets/unidad2/motores.mjs');const d=casos[tipo][+opcion].d;const r=motores[{colas:'colas',pronosticos:'pronostico',dinamica:'dinamica'}[tipo]](d);return new Intl.NumberFormat('es-PE',{maximumFractionDigits:4}).format(tipo==='colas'?r.rho*100:tipo==='pronosticos'?r.siguiente:d.modelo==='cientificos'?r.valor*100:r.valor)+(tipo==='colas'||d.modelo==='cientificos'?' %':'');},{tipo,opcion});
     assert.equal(await page.locator('.tarjetas strong').first().innerText(),numero);
     assert.equal(await page.locator('#resultado').innerText().then(t=>/NaN|undefined/.test(t)),false);
+    await page.locator('.solucion-pasos > summary').click();
+    await page.waitForFunction(()=>{const ns=[...document.querySelectorAll('.solucion-pasos > .hoja-calculo [data-tex], .solucion-pasos > .formula-resumen [data-tex]')];return ns.length>0&&ns.every(n=>n.dataset.lista==='true');});
+    assert.equal(await page.locator('.solucion-pasos [data-mml-node="merror"]').count(),0);
+    if(!guiasProbadas.has(esperado)){
+     await page.locator('#abrir-guia').click();
+     await page.waitForFunction(()=>{const ns=[...document.querySelectorAll('#contenido-guia [data-tex]')];return ns.length>0&&ns.every(n=>n.dataset.lista==='true');});
+     assert.equal(await page.locator('#contenido-guia [data-mml-node="merror"]').count(),0);
+     await page.locator('#cerrar-guia').click();guiasProbadas.add(esperado);
+    }
+    await page.locator('.solucion-pasos > summary').click();
     casosProbados++;
    }
   }
@@ -47,6 +57,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await page.selectOption('#caso','0');await page.locator('#datos .primario').click();
   await page.locator('.entrada-io').waitFor({state:'detached'});
   await page.locator('#resultado').screenshot({path:path.join(carpeta,`${tipo}-escritorio.png`)});
+  await page.locator('.solucion-pasos > summary').click();
+  await page.waitForFunction(()=>[...document.querySelectorAll('.solucion-pasos [data-tex]')].every(n=>n.dataset.lista==='true'));
+  await page.locator('.solucion-pasos').screenshot({path:path.join(carpeta,`${tipo}-pasos.png`)});
+  await page.locator('.solucion-pasos > summary').click();
   await page.screenshot({path:path.join(carpeta,`${tipo}-pagina.png`),fullPage:true});
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${tipo}: desborde móvil`);

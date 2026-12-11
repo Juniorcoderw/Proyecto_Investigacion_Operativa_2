@@ -64,7 +64,7 @@ export function dinamica(d){
  if(d.modelo==='ruta'){
   const edges=filas.map(r=>[String(r[0]).trim(),String(r[1]).trim(),Number(r[2])]);exigir(edges.every(r=>r[0]&&r[1]&&r[0]!=='NaN'&&r[1]!=='NaN'&&r[2]>=0&&Number.isFinite(r[2])),'Arcos: origen, destino y distancia no negativa.');
   const memo=new Map(),active=new Set();function solve(n){if(n===d.fin)return {v:0,paths:[[n]]};if(memo.has(n))return memo.get(n);exigir(!active.has(n),'La red por etapas no admite ciclos.');active.add(n);let best=Infinity,paths=[];for(const [a,b,c] of edges.filter(e=>e[0]===n)){const r=solve(b),v=c+r.v;desarrollo.push({etapa:n,estado:n,decision:b,inmediato:c,futuro:r.v,total:v});if(v<best-1e-9){best=v;paths=[];}if(Math.abs(v-best)<1e-9)paths.push(...r.paths.map(p=>[n,...p]));}active.delete(n);const r={v:best,paths:paths.slice(0,100)};memo.set(n,r);etapas.push([n,best,paths[0]?.join(' → ')||'Sin conexión']);return r;}
-  const r=solve(String(d.origen));exigir(Number.isFinite(r.v),'No existe ruta entre origen y destino.');return {valor:r.v,politicas:r.paths.map(p=>p.join(' → ')),etapas,desarrollo,unidad:'unidades de distancia'};
+  const r=solve(String(d.origen));exigir(Number.isFinite(r.v),'No existe ruta entre origen y destino.');return {valor:r.v,politicas:r.paths.map(p=>p.join(' → ')),politicasDatos:r.paths,etapas,desarrollo,unidad:'unidades de distancia'};
  }
  const R=d.recurso;exigir(Number.isInteger(R)&&R>=0&&R<=100,'Recurso entero entre 0 y 100.');
  let valores,exacto=true,min=false,producto=false,nombres;
@@ -79,5 +79,5 @@ export function dinamica(d){
   for(let x=0;x<valores[i].length;x++){const gasto=d.modelo==='mochila'?x*Number(filas[i][1]):x;if(gasto>s)break;const next=solve(i+1,s-gasto);if(!Number.isFinite(next.v))continue;const v=producto?valores[i][x]*next.v:valores[i][x]+next.v;desarrollo.push({etapa:i+1,nombre:nombres[i],estado:s,decision:x,inmediato:valores[i][x],futuro:next.v,total:v});const mejora=min?v<best-1e-9:v>best+1e-9;if(mejora){best=v;paths=[];}if(Math.abs(v-best)<1e-9)paths.push(...next.paths.map(p=>[x,...p]));}
   const r={v:best,paths:paths.slice(0,100)};memo.set(key,r);etapas.push([nombres[i],s,best,r.paths.map(p=>p[0]).filter((v,i,a)=>a.indexOf(v)===i).join(', ')]);return r;}
  for(let i=filas.length-1;i>=0;i--)for(let s=0;s<=R;s++)solve(i,s);
- const r=solve(0,R);exigir(Number.isFinite(r.v),'No hay asignación factible para todos los recursos.');return {valor:r.v,politicas:r.paths.map(p=>p.map((v,i)=>`${nombres[i]} = ${v}`).join(' · ')),etapas,desarrollo,unidad:producto?'probabilidad conjunta':d.modelo==='leche'?'ingreso esperado':d.modelo==='mochila'?'miles de dólares':'unidades de utilidad',utilidad:d.modelo==='leche'?r.v-R*d.compra:null};
+ const r=solve(0,R);exigir(Number.isFinite(r.v),'No hay asignación factible para todos los recursos.');return {valor:r.v,politicas:r.paths.map(p=>p.map((v,i)=>`${nombres[i]} = ${v}`).join(' · ')),politicasDatos:r.paths,etapas,desarrollo,unidad:producto?'probabilidad conjunta':d.modelo==='leche'?'ingreso esperado':d.modelo==='mochila'?'miles de dólares':'unidades de utilidad',utilidad:d.modelo==='leche'?r.v-R*d.compra:null};
 }
