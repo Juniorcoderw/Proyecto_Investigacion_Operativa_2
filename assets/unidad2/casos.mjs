@@ -1,5 +1,13 @@
 export const fuentes={colas:'https://drive.google.com/file/d/13a1oPLqcTAXAhQiihb26qbhYhhK0XxoX/view',pronosticos:'https://drive.google.com/file/d/11ZARVLmO8QIYXNBQ_GMlJPgZmi-9juDP/view',dinamica:'https://drive.google.com/file/d/1N8k6JhkDm-M3TKe0ciBXgXzNLQBxaB8P/view',prob:'https://drive.google.com/file/d/1RYWkcfqh9EFWfLeESJaSTE-9Vp4_2fFx/view',p09:'https://drive.google.com/file/d/1wnbh1E6IpbOuIop0Dz8cWwt-ojL7F7uY/view'};
 const q=(nombre,modelo,lambda,mu,s,texto,extra={})=>({nombre,fuente:fuentes.colas,texto,d:{modelo,lambda,mu,s,N:5,sigma:5,cs:0,cw:0,...extra}});
+export const casoAlmacen={
+ id:'informe08-almacen-dos-cajeras',
+ nombre:'Informe 08 · Almacén con dos cajeras',
+ fuente:null,
+ referencia:'Informe de práctica 08: Análisis de sistemas de colas con POM-QM. Aplicación 1, página 2.',
+ texto:'Un almacén atiende mediante una cola y dos cajeras. Llegan 30 clientes por hora y cada cajera atiende, en promedio, 40 clientes por hora. Modelo M/M/2: llegadas de Poisson, servicio exponencial y capacidad de espera sin límite. Determine la probabilidad de encontrar ambas cajeras ocupadas, la carga ofrecida y la utilización promedio por cajera. El informe no proporciona costos; se mantienen en cero.',
+ d:{modelo:'mms',lambda:30,mu:40,s:2,N:5,sigma:5,cs:0,cw:0}
+};
 export const casos={
  colas:[
  q('08 · 1 · Ventanilla bancaria','mm1',12,15,1,'Una ventanilla recibe 12 clientes por hora y atiende en una media de 4 minutos. Calcule utilización, clientes y tiempos de espera. Cambie las llegadas a 14 para evaluar el aumento de demanda.'),

@@ -1,4 +1,6 @@
+import {casoAlmacen} from './casos.mjs';
 export function completarPracticas(casos){
+ if(casos.colas.some(c=>c.id===casoAlmacen.id))return;
  casos.pronosticos=casos.pronosticos.filter(c=>!c.nombre.startsWith('Teoría'));
  casos.pronosticos[4].d.horizonte=2;
  const add=(t,i,s,fn)=>{const c=structuredClone(casos[t][i]);c.nombre+=' · '+s;fn(c.d);c.texto+=' Variante de la misma guía: '+s+'.';casos[t].push(c);};
@@ -10,4 +12,5 @@ export function completarPracticas(casos){
  for(let i=6;i<11;i++)for(const [modelo,nombre] of [['movil','Promedio simple'],['suave','Suavización desde junio'],['tendencia','Tendencia lineal']])add('pronosticos',i,nombre,d=>d.modelo=modelo);
  add('pronosticos',1,'Ventana 2 semanas',d=>d.k=2);add('pronosticos',1,'Ventana 4 semanas',d=>d.k=4);add('pronosticos',2,'Comparación promedio simple',d=>d.modelo='movil');
  add('pronosticos',3,'Alfa 0.70',d=>d.alpha=.7);add('pronosticos',5,'Comparación ponderado',d=>d.modelo='ponderado');add('pronosticos',5,'Comparación suavización',d=>d.modelo='suave');
+ casos.colas.push(structuredClone(casoAlmacen));
 }

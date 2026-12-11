@@ -33,11 +33,11 @@ for(const c of casos.pronosticos)for(const modelo of ['ingenuo','movil','pondera
 for(const datos of [[],[1,2],[1,2,NaN],[-1,2,3]])assert.throws(()=>pronostico({...f,datos}));
 assert.throws(()=>dinamica({...casos.dinamica[2].d,recurso:7}));assert.throws(()=>colas({modelo:'invalido',lambda:1,mu:2,s:1}));
 const practicas=structuredClone(casos);completarPracticas(practicas);
-assert.equal(practicas.colas.length,14);assert.equal(practicas.pronosticos.length,32);assert.equal(practicas.dinamica.length,10);
+assert.equal(practicas.colas.length,15);assert.equal(practicas.pronosticos.length,32);assert.equal(practicas.dinamica.length,10);
 assert.ok(practicas.pronosticos.every(c=>!c.nombre.startsWith('Teoría')&&!['semipromedios','estacional'].includes(c.d.modelo)));
 for(const c of practicas.colas)assert.ok(Number.isFinite(colas(c.d).W));
 for(const c of practicas.pronosticos)assert.ok(Number.isFinite(pronostico(c.d).siguiente));
 for(const c of practicas.dinamica){const r=dinamica(c.d);assert.ok(r.desarrollo.length>0);assert.ok(Number.isFinite(r.valor));}
 cerca(dinamica(practicas.dinamica[5].d).valor,23);cerca(dinamica(practicas.dinamica[6].d).valor,72);cerca(dinamica(practicas.dinamica[7].d).valor,14);cerca(dinamica(practicas.dinamica[8].d).valor,.096);
 assert.equal(pronostico(practicas.pronosticos[4].d).f.length,10);
-console.log(`Unidad II: ${total} contrastes numéricos y validaciones adicionales correctos; 56 casos e incisos de prácticas ejecutados.`);
+console.log(`Unidad II: ${total} contrastes numéricos y validaciones adicionales correctos; 57 casos e incisos ejecutados.`);
