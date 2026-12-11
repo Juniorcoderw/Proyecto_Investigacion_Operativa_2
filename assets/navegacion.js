@@ -6,7 +6,10 @@
   const metodos = [
     ['pert-cpm', 'PERT–CPM', 'Proyectos, red y diagrama de Gantt'],
     ['inventarios', 'Inventarios', 'Pedidos, producción y faltantes'],
-    ['teoria-decisiones', 'Decisiones', 'Tablas y árboles de decisión']
+    ['teoria-decisiones', 'Decisiones', 'Tablas y árboles de decisión'],
+    ['colas', 'Teoría de colas', 'Espera, capacidad y población finita'],
+    ['pronosticos', 'Pronósticos', 'Series históricas, tendencia y estacionalidad'],
+    ['programacion-dinamica', 'Programación dinámica', 'Decisiones por etapas y asignación de recursos']
   ];
   const boton = document.createElement('button');
   boton.type = 'button';

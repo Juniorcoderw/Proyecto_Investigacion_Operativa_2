@@ -1,0 +1,3 @@
+/* Los mínimos intrínsecos de tablas y selectores no deben ensanchar el móvil. */
+#lugar-entrada,.salida{min-width:0;max-width:100%}.entrada{width:100%}.fila{flex-wrap:wrap}.hero h1{overflow-wrap:anywhere}.resultado li{overflow-wrap:anywhere}
+@media(max-width:950px){#app .trabajo{grid-template-columns:minmax(0,1fr)}}

@@ -5,12 +5,15 @@
   if (!archivo || !document.body) return;
   const logo = new URL('institucional/logo-esis.png', archivo).href;
   const ruta = location.pathname;
-  const tipo = ruta.includes('/pert-cpm/') ? 'pert' : ruta.includes('/inventarios/') ? 'inventarios' : ruta.includes('/teoria-decisiones/') ? 'decisiones' : 'inicio';
+  const tipo = ruta.includes('/pert-cpm/') ? 'pert' : ruta.includes('/inventarios/') ? 'inventarios' : ruta.includes('/teoria-decisiones/') ? 'decisiones' : ruta.includes('/colas/') ? 'colas' : ruta.includes('/pronosticos/') ? 'pronosticos' : ruta.includes('/programacion-dinamica/') ? 'dinamica' : 'inicio';
   const textos = {
     inicio: ['Investigación Operativa II', 'Ingeniería en Informática y Sistemas · UNJBG'],
     pert: ['PERT – CPM', 'Planificación de proyectos'],
     inventarios: ['Inventarios', 'Pedidos · Producción · Costos'],
-    decisiones: ['Teoría de decisiones', 'Alternativas · Escenarios · Estrategias']
+    decisiones: ['Teoría de decisiones', 'Alternativas · Escenarios · Estrategias'],
+    colas: ['Teoría de colas', 'Espera · Servicio · Capacidad'],
+    pronosticos: ['Pronósticos', 'Datos históricos · Tendencia'],
+    dinamica: ['Programación dinámica', 'Etapas · Estados · Decisiones']
   };
   const reducida = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const comienzo = performance.now();
