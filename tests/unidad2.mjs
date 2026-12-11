@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {colas,pronostico,dinamica} from '../assets/unidad2/motores.mjs';
 import {casos} from '../assets/unidad2/casos.mjs';
+import {completarPracticas} from '../assets/unidad2/practicas.mjs';
 let total=0;function cerca(a,b){assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);total++;}
 const banco=colas(casos.colas[0].d);cerca(banco.rho,.8);cerca(banco.L,4);cerca(banco.Lq,3.2);cerca(banco.W,20);cerca(banco.Wq,16);
 for(const c of casos.colas){const r=colas(c.d);cerca(r.W,r.Wq+60/c.d.mu);cerca(r.L,r.ef*r.W/60);assert.ok(r.rho>=0&&r.rho<=1);if(r.dist.length&&c.d.modelo==='finita')cerca(r.dist.reduce((a,b)=>a+b,0),1);}
@@ -31,4 +32,12 @@ for(const c of casos.dinamica){assert.ok(dinamica(c.d).politicas.length>0);}
 for(const c of casos.pronosticos)for(const modelo of ['ingenuo','movil','ponderado','suave','tendencia','semipromedios'])assert.ok(Number.isFinite(pronostico({...c.d,modelo}).siguiente));
 for(const datos of [[],[1,2],[1,2,NaN],[-1,2,3]])assert.throws(()=>pronostico({...f,datos}));
 assert.throws(()=>dinamica({...casos.dinamica[2].d,recurso:7}));assert.throws(()=>colas({modelo:'invalido',lambda:1,mu:2,s:1}));
-console.log(`Unidad II: ${total} contrastes numéricos y validaciones adicionales correctos; todos los casos y 78 combinaciones de pronóstico ejecutados.`);
+const practicas=structuredClone(casos);completarPracticas(practicas);
+assert.equal(practicas.colas.length,14);assert.equal(practicas.pronosticos.length,32);assert.equal(practicas.dinamica.length,10);
+assert.ok(practicas.pronosticos.every(c=>!c.nombre.startsWith('Teoría')&&!['semipromedios','estacional'].includes(c.d.modelo)));
+for(const c of practicas.colas)assert.ok(Number.isFinite(colas(c.d).W));
+for(const c of practicas.pronosticos)assert.ok(Number.isFinite(pronostico(c.d).siguiente));
+for(const c of practicas.dinamica){const r=dinamica(c.d);assert.ok(r.desarrollo.length>0);assert.ok(Number.isFinite(r.valor));}
+cerca(dinamica(practicas.dinamica[5].d).valor,23);cerca(dinamica(practicas.dinamica[6].d).valor,72);cerca(dinamica(practicas.dinamica[7].d).valor,14);cerca(dinamica(practicas.dinamica[8].d).valor,.096);
+assert.equal(pronostico(practicas.pronosticos[4].d).f.length,10);
+console.log(`Unidad II: ${total} contrastes numéricos y validaciones adicionales correctos; 56 casos e incisos de prácticas ejecutados.`);

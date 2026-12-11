@@ -50,7 +50,7 @@ export function pronostico(d){
    const des=y.map((v,i)=>v/indices[i%p]);exigir(des.every(Number.isFinite),'Los índices estacionales deben ser positivos.');
    const xb=(n+1)/2,yb=des.reduce((a,b)=>a+b)/n;b=des.reduce((a,v,i)=>a+(i+1-xb)*(v-yb),0)/des.reduce((a,v,i)=>a+(i+1-xb)**2,0);a=yb-b*xb;
    for(let t=0;t<=n;t++)f[t]=(a+b*(t+1))*indices[t%p];ecuacion='Tendencia desestacionalizada con índices medios multiplicativos.';
-  }else{for(let t=0;t<=n;t++)f[t]=a+b*(t+1);ecuacion=`Tendencia: intercepto ${a.toFixed(4)}; pendiente ${b.toFixed(4)} por periodo.`;}
+  }else{for(let t=0;t<=n+(d.modelo==='tendencia'&&d.horizonte===2?1:0);t++)f[t]=a+b*(t+1);ecuacion=`Tendencia: intercepto ${a.toFixed(4)}; pendiente ${b.toFixed(4)} por periodo.`;}
  }
  exigir(Number.isFinite(f[n]),'El modelo no produce una proyección finita con estos datos.');
  const ajuste=['tendencia','semipromedios','estacional'].includes(d.modelo),errores=y.map((v,i)=>f[i]===null||(d.modelo==='suave'&&i===(d.inicio??1)-1)?null:v-f[i]);
@@ -59,11 +59,12 @@ export function pronostico(d){
 }
 export function dinamica(d){
  exigir(['ruta','mochila','asignacion','cientificos','leche'].includes(d.modelo),'Modelo dinámico no reconocido.');
+ const desarrollo=[];
  const filas=d.filas;exigir(filas.length>0&&filas.length<=40,'Use de 1 a 40 filas.');let etapas=[];
  if(d.modelo==='ruta'){
   const edges=filas.map(r=>[String(r[0]).trim(),String(r[1]).trim(),Number(r[2])]);exigir(edges.every(r=>r[0]&&r[1]&&r[0]!=='NaN'&&r[1]!=='NaN'&&r[2]>=0&&Number.isFinite(r[2])),'Arcos: origen, destino y distancia no negativa.');
-  const memo=new Map(),active=new Set();function solve(n){if(n===d.fin)return {v:0,paths:[[n]]};if(memo.has(n))return memo.get(n);exigir(!active.has(n),'La red por etapas no admite ciclos.');active.add(n);let best=Infinity,paths=[];for(const [a,b,c] of edges.filter(e=>e[0]===n)){const r=solve(b),v=c+r.v;if(v<best-1e-9){best=v;paths=[];}if(Math.abs(v-best)<1e-9)paths.push(...r.paths.map(p=>[n,...p]));}active.delete(n);const r={v:best,paths:paths.slice(0,100)};memo.set(n,r);etapas.push([n,best,paths[0]?.join(' → ')||'Sin conexión']);return r;}
-  const r=solve(String(d.origen));exigir(Number.isFinite(r.v),'No existe ruta entre origen y destino.');return {valor:r.v,politicas:r.paths.map(p=>p.join(' → ')),etapas,unidad:'unidades de distancia'};
+  const memo=new Map(),active=new Set();function solve(n){if(n===d.fin)return {v:0,paths:[[n]]};if(memo.has(n))return memo.get(n);exigir(!active.has(n),'La red por etapas no admite ciclos.');active.add(n);let best=Infinity,paths=[];for(const [a,b,c] of edges.filter(e=>e[0]===n)){const r=solve(b),v=c+r.v;desarrollo.push({etapa:n,estado:n,decision:b,inmediato:c,futuro:r.v,total:v});if(v<best-1e-9){best=v;paths=[];}if(Math.abs(v-best)<1e-9)paths.push(...r.paths.map(p=>[n,...p]));}active.delete(n);const r={v:best,paths:paths.slice(0,100)};memo.set(n,r);etapas.push([n,best,paths[0]?.join(' → ')||'Sin conexión']);return r;}
+  const r=solve(String(d.origen));exigir(Number.isFinite(r.v),'No existe ruta entre origen y destino.');return {valor:r.v,politicas:r.paths.map(p=>p.join(' → ')),etapas,desarrollo,unidad:'unidades de distancia'};
  }
  const R=d.recurso;exigir(Number.isInteger(R)&&R>=0&&R<=100,'Recurso entero entre 0 y 100.');
  let valores,exacto=true,min=false,producto=false,nombres;
@@ -75,7 +76,8 @@ export function dinamica(d){
   valores=filas.map(r=>Array.from({length:4},(_,x)=>r.slice(1).reduce((a,p,j)=>a+Number(p)*(d.venta*Math.min(x,j+1)+d.rescate*Math.max(0,x-j-1)),0)));
  }else{nombres=filas.map(r=>r[0]);valores=filas.map(r=>r.slice(1).map(Number));min=producto=d.modelo==='cientificos';exigir(valores.every(r=>r.length>0&&r.every(v=>Number.isFinite(v)&&(!producto||(v>=0&&v<=1)))),'Revise los rendimientos o probabilidades de cada cantidad.');}
  const memo=new Map();function solve(i,s){if(i===filas.length)return {v:exacto&&s!==0?(min?Infinity:-Infinity):(producto?1:0),paths:[[]]};const key=i+','+s;if(memo.has(key))return memo.get(key);let best=min?Infinity:-Infinity,paths=[];
-  for(let x=0;x<valores[i].length;x++){const gasto=d.modelo==='mochila'?x*Number(filas[i][1]):x;if(gasto>s)break;const next=solve(i+1,s-gasto);if(!Number.isFinite(next.v))continue;const v=producto?valores[i][x]*next.v:valores[i][x]+next.v;const mejora=min?v<best-1e-9:v>best+1e-9;if(mejora){best=v;paths=[];}if(Math.abs(v-best)<1e-9)paths.push(...next.paths.map(p=>[x,...p]));}
+  for(let x=0;x<valores[i].length;x++){const gasto=d.modelo==='mochila'?x*Number(filas[i][1]):x;if(gasto>s)break;const next=solve(i+1,s-gasto);if(!Number.isFinite(next.v))continue;const v=producto?valores[i][x]*next.v:valores[i][x]+next.v;desarrollo.push({etapa:i+1,nombre:nombres[i],estado:s,decision:x,inmediato:valores[i][x],futuro:next.v,total:v});const mejora=min?v<best-1e-9:v>best+1e-9;if(mejora){best=v;paths=[];}if(Math.abs(v-best)<1e-9)paths.push(...next.paths.map(p=>[x,...p]));}
   const r={v:best,paths:paths.slice(0,100)};memo.set(key,r);etapas.push([nombres[i],s,best,r.paths.map(p=>p[0]).filter((v,i,a)=>a.indexOf(v)===i).join(', ')]);return r;}
- const r=solve(0,R);exigir(Number.isFinite(r.v),'No hay asignación factible para todos los recursos.');return {valor:r.v,politicas:r.paths.map(p=>p.map((v,i)=>`${nombres[i]} = ${v}`).join(' · ')),etapas,unidad:producto?'probabilidad conjunta':d.modelo==='leche'?'ingreso esperado':d.modelo==='mochila'?'miles de dólares':'unidades de utilidad',utilidad:d.modelo==='leche'?r.v-R*d.compra:null};
+ for(let i=filas.length-1;i>=0;i--)for(let s=0;s<=R;s++)solve(i,s);
+ const r=solve(0,R);exigir(Number.isFinite(r.v),'No hay asignación factible para todos los recursos.');return {valor:r.v,politicas:r.paths.map(p=>p.map((v,i)=>`${nombres[i]} = ${v}`).join(' · ')),etapas,desarrollo,unidad:producto?'probabilidad conjunta':d.modelo==='leche'?'ingreso esperado':d.modelo==='mochila'?'miles de dólares':'unidades de utilidad',utilidad:d.modelo==='leche'?r.v-R*d.compra:null};
 }

@@ -17,10 +17,10 @@ El [sílabo 2026 II](https://drive.google.com/file/d/1NvJzlnz5iWGmq_LGvB7mdoFfsA
 | Módulo | Variantes | Casos |
 |---|---|---|
 | Colas | M/M/1, M/M/s, M/D/1, M/G/1 y población finita con varios técnicos | Seis ejercicios de la práctica 08 |
-| Pronósticos | Ingenuo, móvil simple, ponderado, suavización, tendencia lineal, semipromedios y estacional multiplicativo | Cinco ejercicios de la práctica 09, seis de la 10 y dos ejemplos de teoría claramente identificados |
+| Pronósticos | Ingenuo, móvil simple, ponderado, suavización y tendencia lineal | Cinco ejercicios de la práctica 09 y seis de la 10, con sus incisos precargados |
 | Dinámica | Ruta dirigida sin ciclos, mochila no acotada, recursos exactos, científicos independientes y reparto de leche | Tres casos de la práctica 11 y dos de la 12 |
 
-Los métodos cualitativos de pronóstico se explican en el material del curso, pero no se convierten artificialmente en un cálculo numérico. El estacional implementa índices medios multiplicativos con tendencia desestacionalizada; no es Holt Winters. Tendencia y semipromedios proyectan un periodo, no varios horizontes a la vez.
+Los métodos cualitativos de pronóstico se explican en el material del curso, pero no se convierten artificialmente en un cálculo numérico. Semipromedios y estacionalidad se retiraron del catálogo visible para priorizar exclusivamente las prácticas 09 y 10. Calzado incluye proyecciones para T9 y T10.
 
 ## Fuentes revisadas
 
@@ -37,7 +37,7 @@ No se modificaron archivos de Drive. Los enunciados en el sistema son resúmenes
 
 ## Validación y criterios
 
-Ejecutar `node tests/unidad2.mjs`. Incluye 241 contrastes numéricos y validaciones adicionales, identidades de Little, consistencia M/D/1 y M/G/1, probabilidades finitas, pesos, inicialización tardía y enumeración independiente de asignaciones. Se prueban 78 combinaciones de pronóstico y sistemas con hasta 100 servidores. Los 24 casos se ejecutaron también desde el navegador, sin errores de consola en los tres módulos.
+Ejecutar `node tests/unidad2.mjs`. Incluye 245 contrastes numéricos y validaciones adicionales, identidades de Little, consistencia M/D/1 y M/G/1, probabilidades finitas, pesos, inicialización tardía y enumeración independiente de asignaciones. Se prueban 78 combinaciones de pronóstico y sistemas con hasta 100 servidores. El catálogo actualizado incluye 56 casos e incisos (14 de colas, 32 de pronósticos y 10 de dinámica), todos ejecutados por las pruebas numéricas.
 
 | Caso | Resultado de control |
 |---|---|
@@ -62,6 +62,10 @@ Pronósticos representa real y estimado sobre periodos consecutivos. Los errores
 Dinámica representa la primera política óptima y lista los empates. En ruta se dibujan también las conexiones alternativas alcanzables y las distancias de cada arco. El desarrollo por estados está desplegable. Recursos y científicos asignan exactamente el total; mochila admite capacidad sobrante. Las tablas de asignación editan los rendimientos de las cantidades disponibles en el caso. Límite de 100 políticas mostradas, recurso máximo 100 y 40 etapas o arcos para mantener la interfaz manejable.
 
 Los visores incluyen acercar, alejar y ajustar. El diálogo de ampliación mueve el mismo formulario y lo devuelve con Escape o Reducir, sin duplicarlo. Cambiar datos invalida la salida anterior hasta volver a calcular.
+
+## Ajuste a las prácticas
+
+Dinámica ofrece únicamente Determinística y Probabilística. El caso identifica el problema y configura el formulario. El desarrollo muestra aporte inmediato, mejor resultado posterior y resultado combinado por cada decisión factible, separado por etapas, seguido del resumen óptimo por estado.
 
 ## Publicación
 

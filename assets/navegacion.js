@@ -8,7 +8,7 @@
     ['inventarios', 'Inventarios', 'Pedidos, producción y faltantes'],
     ['teoria-decisiones', 'Decisiones', 'Tablas y árboles de decisión'],
     ['colas', 'Teoría de colas', 'Espera, capacidad y población finita'],
-    ['pronosticos', 'Pronósticos', 'Series históricas, tendencia y estacionalidad'],
+    ['pronosticos', 'Pronósticos', 'Series históricas, promedios y tendencia'],
     ['programacion-dinamica', 'Programación dinámica', 'Decisiones por etapas y asignación de recursos']
   ];
   const boton = document.createElement('button');
